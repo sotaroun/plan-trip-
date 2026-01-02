@@ -1,86 +1,113 @@
-
 "use client";
 
-import {
-  Badge,
-  Box,
-  Button,
-  Container,
-  Flex,
-  Heading,
-  Stack,
-  Text,
-} from "@chakra-ui/react";
 import { useParams, useRouter } from "next/navigation";
-import { PrintNavigationButton } from "@/components/atoms/PrintNavigationButton";
-import TimelineEditor from "@/components/timeline/TimelineEditor";
+import styles from "./EditHtmlShell.module.css";
+
+import PeopleCounter from "@/components/timeline/PeopleCounter";
+import SortModeToggle from "@/components/timeline/SortModeToggle";
+import TimelineItemRow from "@/components/timeline/TimelineItemRow";
+import TimelineSummary from "@/components/timeline/TimelineSummary";
+
+import { useTimelineState } from "@/components/timeline/useTimelineState";
+import {
+  CATEGORY_OPTIONS,
+  SUMMARY_CATEGORY_META,
+} from "@/components/timeline/timelineConstants";
 
 export default function EditPage() {
   const params = useParams();
   const itineraryId = params.id as string;
   const router = useRouter();
 
-  return (
-    <Box bg="gray.50" minH="100vh" py={{ base: 10, md: 14 }}>
-      <Container maxW="6xl">
-        <Stack
-          spacing={6}
-          borderRadius="2xl"
-          border="1px solid"
-          borderColor="blackAlpha.100"
-          bg="white"
-          boxShadow="0 18px 40px rgba(15, 23, 42, 0.08)"
-          p={{ base: 6, md: 8 }}
-        >
-          <Flex
-            direction={{ base: "column", md: "row" }}
-            align={{ base: "flex-start", md: "center" }}
-            justify="space-between"
-            gap={4}
-          >
-            <Stack spacing={2}>
-              <Badge
-                variant="subtle"
-                colorPalette="teal"
-                alignSelf="flex-start"
-              >
-                Editing
-              </Badge>
-              <Heading size="lg" color="gray.800">
-                旅のタイムラインを編集
-              </Heading>
-              <Text color="gray.600">
-                時間順/任意順の切り替えや費用集計、自動保存を使ってしおりを整えましょう。
-              </Text>
-              <Text fontSize="sm" color="gray.500">
-                プレビューや共有が必要になったら右上の印刷ボタンから確認できます。
-              </Text>
-            </Stack>
-            <Flex gap={3} align="center">
-              <Button
-                variant="ghost"
-                onClick={() => router.push("/")}
-                size="sm"
-              >
-                ホームへ戻る
-              </Button>
-              <PrintNavigationButton itineraryId={itineraryId} />
-            </Flex>
-          </Flex>
+  const {
+    sortedItems,
+    sortMode,
+    setSortMode,
+    peopleCount,
+    setPeopleCount,
+    categoryTotals,
+    totalAmount,
+    perPersonAmount,
+    updateItem,
+    deleteItem,
+    addItem,
+    moveItem,
+  } = useTimelineState();
 
-          <Box
-            borderRadius="xl"
-            border="1px solid"
-            borderColor="blackAlpha.100"
-            bg="gray.900"
-            color="white"
-            px={{ base: 4, md: 6 }}
-            py={{ base: 5, md: 6 }}
-          >
-            <TimelineEditor />
-          </Box>
-        </Stack>
-      </Container>
-    </Box>
+  return (
+    <div className={styles.layout}>
+      <header className={styles.header}>
+        <button className={styles.backBtn} onClick={() => router.push("/")}>
+          ← ホームへ
+        </button>
+
+        <div className={styles.title}>
+          <strong>旅のタイムライン編集</strong>
+          <small>ID: {itineraryId}</small>
+        </div>
+
+        <div className={styles.chip}>編集中</div>
+      </header>
+
+      <div className={styles.main}>
+        <section className={styles.timeline}>
+          <div className={styles.dayTabs}>
+            <button className={styles.active}>タイムライン</button>
+
+            {/* ここに “機能のトグル” を差し込む */}
+            <SortModeToggle value={sortMode} onChange={setSortMode} />
+          </div>
+
+          <div className={styles.timelineBody}>
+            {sortedItems.map((item, index) => (
+              <div key={item.id} className={styles.item}>
+                <span className={styles.itemTime}>
+                  {item.time && item.time !== "" ? item.time : "--:--"}
+                </span>
+                <span className={styles.dot} aria-hidden="true" />
+
+                {/* 機能付きのRowはそのまま使う（最短） */}
+                <TimelineItemRow
+                  item={item}
+                  sortMode={sortMode}
+                  categoryOptions={CATEGORY_OPTIONS}
+                  isFirst={index === 0}
+                  isLast={index === sortedItems.length - 1}
+                  onChange={updateItem}
+                  onDelete={deleteItem}
+                  onMove={moveItem}
+                />
+              </div>
+            ))}
+
+            <div style={{ marginTop: 12 }}>
+              <button className={styles.backBtn} onClick={addItem}>
+                + 項目を追加
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside className={styles.sidebar}>
+          <div className={styles.sideCard}>
+            <div className={styles.sideTitle}>人数</div>
+            <PeopleCounter value={peopleCount} onChange={setPeopleCount} />
+          </div>
+
+          <div className={styles.sideCard}>
+            <div className={styles.sideTitle}>予算サマリー</div>
+            <TimelineSummary
+              categoryTotals={categoryTotals}
+              totalAmount={totalAmount}
+              perPersonAmount={perPersonAmount}
+              peopleCount={peopleCount}
+              onPeopleChange={setPeopleCount}
+              categoryMeta={SUMMARY_CATEGORY_META}
+              showPeopleCounter={false}
+            />
+          </div>
+        </aside>
+      </div>
+    </div>
   );
 }

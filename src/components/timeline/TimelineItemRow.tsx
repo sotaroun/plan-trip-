@@ -74,8 +74,8 @@ export default function TimelineItemRow({
 
   return (
     <Card.Root variant="subtle" borderColor="blackAlpha.100">
-      <Card.Body as={Stack} spacing={4}>
-        <Stack direction={{ base: "column", lg: "row" }} spacing={4} align="flex-end">
+      <Card.Body as={Stack} gap={4}>
+        <Stack direction={{ base: "column", lg: "row" }} gap={4} align="flex-end">
           <Stack w={{ base: "100%", lg: "32" }}>
             <Text fontSize="sm" color="gray.600">
               時間
@@ -94,7 +94,7 @@ export default function TimelineItemRow({
               カテゴリ
             </Text>
             <HStack
-              spacing={3}
+              gap={3}
               border="1px solid"
               borderColor="blackAlpha.200"
               borderRadius="lg"
@@ -163,7 +163,7 @@ export default function TimelineItemRow({
               borderRadius="lg"
               px={3}
               py={2}
-              spacing={2}
+              gap={2}
             >
               <Text color="gray.500">¥</Text>
               <Input
@@ -185,16 +185,16 @@ export default function TimelineItemRow({
 
         <Flex
           wrap="wrap"
-          align="center"
+          alignItems="center"
           justify="space-between"
           gap={3}
           color="gray.500"
           fontSize="sm"
         >
-          <HStack spacing={3} align="center">
+          <HStack gap={3} alignItems="center">
             <Text>ID: {item.id.slice(0, 6)}</Text>
             {sortMode === "manual" && (
-              <HStack spacing={2}>
+              <HStack gap={2}>
                 <Button
                   size="xs"
                   variant="outline"

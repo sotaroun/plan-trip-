@@ -10,7 +10,7 @@ export default function PeopleCounter({ value, onChange }: PeopleCounterProps) {
   const increment = () => onChange(value + 1);
 
   return (
-    <HStack spacing={3} align="center">
+    <HStack gap={3} alignItems="center">
       <Button
         aria-label="人数を減らす"
         variant="outline"

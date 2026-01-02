@@ -1,4 +1,3 @@
-// src/app/ChakraProviderWrapper.tsx
 "use client";
 
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
@@ -10,14 +9,11 @@ type Props = {
 };
 
 export function ChakraProviderWrapper({ children }: Props) {
-  // QueryClient は 1 回だけ生成して使い回す
   const [queryClient] = useState(() => new QueryClient());
 
   return (
     <ChakraProvider value={defaultSystem}>
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </ChakraProvider>
   );
 }

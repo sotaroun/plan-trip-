@@ -10,11 +10,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import {
-  SortMode,
-  TimelineCategory,
-  TimelineItem,
-} from "@/types/timeline";
+import { SortMode, TimelineCategory, TimelineItem } from "@/types/timeline";
 import SortModeToggle from "./SortModeToggle";
 import TimelineItemRow from "./TimelineItemRow";
 import TimelineSummary from "./TimelineSummary";
@@ -63,22 +59,24 @@ const CATEGORY_META: Record<
   },
 };
 
-const CATEGORY_OPTIONS = (
-  Object.keys(CATEGORY_META) as TimelineCategory[]
-).map((key) => ({
-  value: key,
-  label: CATEGORY_META[key].label,
-  badgeClass: CATEGORY_META[key].badgeClass,
-}));
+const CATEGORY_OPTIONS = (Object.keys(CATEGORY_META) as TimelineCategory[]).map(
+  (key) => ({
+    value: key,
+    label: CATEGORY_META[key].label,
+    badgeClass: CATEGORY_META[key].badgeClass,
+  })
+);
 
 const SUMMARY_CATEGORY_META = Object.fromEntries(
-  (Object.entries(CATEGORY_META) as [
-    TimelineCategory,
-    (typeof CATEGORY_META)[TimelineCategory],
-  ][]).map(([key, meta]) => [
+  (
+    Object.entries(CATEGORY_META) as [
+      TimelineCategory,
+      (typeof CATEGORY_META)[TimelineCategory]
+    ][]
+  ).map(([key, meta]) => [
     key,
     { label: meta.label, accentClass: meta.accentClass },
-  ]),
+  ])
 ) as Record<TimelineCategory, { label: string; accentClass: string }>;
 
 const DEFAULT_ITEMS: TimelineItem[] = [
@@ -127,12 +125,7 @@ const createEmptyItem = (orderIndex: number): TimelineItem => ({
 const timeToMinutes = (value: string) => {
   if (!value) return Number.MAX_SAFE_INTEGER;
   const [hours, mins] = value.split(":").map(Number);
-  if (
-    Number.isNaN(hours) ||
-    Number.isNaN(mins) ||
-    hours < 0 ||
-    mins < 0
-  ) {
+  if (Number.isNaN(hours) || Number.isNaN(mins) || hours < 0 || mins < 0) {
     return Number.MAX_SAFE_INTEGER;
   }
   return hours * 60 + mins;
@@ -189,7 +182,7 @@ export default function TimelineEditor() {
     const cloned = [...items];
     if (sortMode === "time") {
       return cloned.sort(
-        (a, b) => timeToMinutes(a.time) - timeToMinutes(b.time),
+        (a, b) => timeToMinutes(a.time) - timeToMinutes(b.time)
       );
     }
     return cloned.sort((a, b) => a.orderIndex - b.orderIndex);
@@ -210,14 +203,17 @@ export default function TimelineEditor() {
       totals[item.category] += item.amount || 0;
       total += item.amount || 0;
     }
-    const perPerson =
-      peopleCount > 0 ? total / peopleCount : total;
-    return { categoryTotals: totals, totalAmount: total, perPersonAmount: perPerson };
+    const perPerson = peopleCount > 0 ? total / peopleCount : total;
+    return {
+      categoryTotals: totals,
+      totalAmount: total,
+      perPersonAmount: perPerson,
+    };
   }, [items, peopleCount]);
 
   const updateItem = (id: string, patch: Partial<TimelineItem>) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+      prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
     );
   };
 
@@ -262,7 +258,7 @@ export default function TimelineEditor() {
 
   return (
     <Card.Root
-      variant="solid"
+      variant="subtle"
       borderRadius="2xl"
       border="1px solid"
       borderColor="blackAlpha.100"
@@ -270,23 +266,29 @@ export default function TimelineEditor() {
       color="white"
       shadow="2xl"
     >
-      <Card.Body as={Stack} spacing={6}>
-        <Stack spacing={2}>
-          <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.3em" color="pink.200">
+      <Card.Body as={Stack} gap={6}>
+        <Stack gap={2}>
+          <Text
+            fontSize="xs"
+            textTransform="uppercase"
+            letterSpacing="0.3em"
+            color="pink.200"
+          >
             Timeline
           </Text>
           <Text fontSize="2xl" fontWeight="semibold">
             旅のタイムライン編集
           </Text>
           <Text fontSize="sm" color="gray.300">
-            時刻の自動整列と手動並び替えを切り替えつつ、カテゴリ別の費用も同時に管理できます。入力内容は localStorage に保存されるので続きから編集可能です。
+            時刻の自動整列と手動並び替えを切り替えつつ、カテゴリ別の費用も同時に管理できます。入力内容は
+            localStorage に保存されるので続きから編集可能です。
           </Text>
         </Stack>
 
         <SortModeToggle value={sortMode} onChange={setSortMode} />
 
         <Grid gap={6} templateColumns={{ base: "1fr", lg: "2fr 1fr" }}>
-          <Stack spacing={4}>
+          <Stack gap={4}>
             {isEmpty ? (
               <Box
                 borderRadius="xl"
@@ -297,7 +299,8 @@ export default function TimelineEditor() {
                 color="gray.300"
                 fontSize="sm"
               >
-                まだタイムライン項目がありません。まずは「+ 項目を追加」を押してみましょう。
+                まだタイムライン項目がありません。まずは「+
+                項目を追加」を押してみましょう。
               </Box>
             ) : (
               sortedItems.map((item, index) => (

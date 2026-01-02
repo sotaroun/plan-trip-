@@ -1,74 +1,121 @@
-import React, { useCallback } from 'react';
-import { useAutoSave } from '@/hooks/useAutoSave';
-import { AutoSaveStatusIndicator } from '@/components/atoms/AutoSaveStatusIndicator';
-import { ItineraryDraft } from '@/types/itinerary';
+import React, { useCallback } from "react";
+import { useAutoSave } from "@/hooks/useAutoSave";
+import { AutoSaveStatusIndicator } from "@/components/atoms/AutoSaveStatusIndicator";
+import type { ItineraryDraft } from "@/types/itinerary";
 
 export const ItineraryDraftEditor: React.FC = () => {
   const { draft, updateDraft, status, forceSave } = useAutoSave();
 
-  // フォームの入力変更をハンドリングする共通関数
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    
-    // draftのタイトルを更新する例
-    const newDraft: ItineraryDraft = {
-      ...draft,
-      [name]: value,
-    };
+  const handleBasicInfoChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const { name, value } = e.target;
 
-    updateDraft(newDraft); // カスタムフック経由で状態を更新
-  }, [draft, updateDraft]);
+      const newDraft: ItineraryDraft = {
+        ...draft,
+        basicInfo: {
+          ...(draft.basicInfo ?? {
+            title: "",
+            prefecture: "",
+            startDate: "",
+            endDate: "",
+          }),
+          [name]: value,
+        },
+      };
+
+      updateDraft(newDraft);
+    },
+    [draft, updateDraft]
+  );
+
+  const title = draft.basicInfo?.title ?? "";
+  const prefecture = draft.basicInfo?.prefecture ?? "";
+  const startDate = draft.basicInfo?.startDate ?? "";
+  const endDate = draft.basicInfo?.endDate ?? "";
 
   return (
     <form className="p-4 space-y-6">
       <h2>旅のしおり編集ドラフト</h2>
-      
-      {/* 1. タイトル入力フィールド */}
+
+      {/* タイトル */}
       <div className="flex flex-col">
-        <label htmlFor="title" className="font-bold">旅行タイトル</label>
+        <label htmlFor="title" className="font-bold">
+          旅行タイトル
+        </label>
         <input
           id="title"
           name="title"
-          value={draft.title}
-          onChange={handleChange}
-          onBlur={forceSave} // ★ フォームからカーソルが離れたら即時保存を強制実行
+          value={title}
+          onChange={handleBasicInfoChange}
+          onBlur={forceSave}
           className="border p-2"
         />
       </div>
 
-      {/* 2. 目的地入力フィールド */}
+      {/* 都道府県（destination相当） */}
       <div className="flex flex-col">
-        <label htmlFor="destination" className="font-bold">目的地</label>
+        <label htmlFor="prefecture" className="font-bold">
+          都道府県
+        </label>
         <input
-          id="destination"
-          name="destination"
-          value={draft.destination}
-          onChange={handleChange}
-          onBlur={forceSave} // ★ 即時保存
+          id="prefecture"
+          name="prefecture"
+          value={prefecture}
+          onChange={handleBasicInfoChange}
+          onBlur={forceSave}
           className="border p-2"
         />
       </div>
 
-      {/* 3. スケジュール入力フィールド (ここでは省略) */}
-      {/* ... DailySchedule や TravelEvent の入力フォームを配置 ... */}
+      {/* 日付 */}
+      <div className="flex flex-col">
+        <label htmlFor="startDate" className="font-bold">
+          開始日
+        </label>
+        <input
+          id="startDate"
+          name="startDate"
+          value={startDate}
+          onChange={handleBasicInfoChange}
+          onBlur={forceSave}
+          className="border p-2"
+        />
+      </div>
+
+      <div className="flex flex-col">
+        <label htmlFor="endDate" className="font-bold">
+          終了日
+        </label>
+        <input
+          id="endDate"
+          name="endDate"
+          value={endDate}
+          onChange={handleBasicInfoChange}
+          onBlur={forceSave}
+          className="border p-2"
+        />
+      </div>
 
       <hr />
 
-      {/* 4. 自動保存ステータス表示 */}
+      {/* 自動保存ステータス */}
       <div className="flex justify-end">
-        <AutoSaveStatusIndicator status={status} lastSavedAt={draft.lastSavedAt} />
+        <AutoSaveStatusIndicator
+          status={status}
+          // ↓ draft.lastSavedAt が存在しないなら、ここは一旦 undefined にするか
+          // useAutoSave側が lastSavedAt を返す形にするのが理想
+          lastSavedAt={(draft as any).lastSavedAt}
+        />
       </div>
 
-      {/* 5. 最終保存ボタン (手動保存) */}
-      <button 
-        type="button" 
-        onClick={forceSave} 
-        disabled={status === 'saved'}
+      <button
+        type="button"
+        onClick={forceSave}
+        disabled={status === "saved"}
         className="bg-blue-500 text-white p-2 rounded disabled:bg-gray-400"
       >
         手動で保存
       </button>
-
     </form>
   );
 };
